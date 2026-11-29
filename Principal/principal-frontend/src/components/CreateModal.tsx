@@ -22,7 +22,7 @@ interface CreateModalProps {
 }
 
 export default function CreateModal({ participantes }: CreateModalProps) {
-    const { error, setError, setAllTasks, setIsCModalOpen, tableroActual } = usePageContext();
+    const { error, setError, setIsCModalOpen, tableroActual } = usePageContext();
     const [isSaving, setIsSaving] = useState(false);
     const [taskForm, setTaskForm] = useState<Task>(initialTaskForm);
     const [isErrorTitle, setErrorTitle] = useState(false);

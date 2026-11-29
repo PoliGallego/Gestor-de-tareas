@@ -1,3 +1,4 @@
+import type { TeamMember } from "../types";
 import { getAuthHeaders } from "./panelesService";
 
 export interface Tablero {
@@ -25,6 +26,21 @@ export async function getTableros(): Promise<Tablero[]> {
   }
 
   const data: Tablero[] = await response.json();
+  return data;
+}
+
+export async function getTablero(tableroId:string): Promise<Tablero> {
+  const response = await fetch("/api/tableros/" + tableroId, {
+    method: "GET",
+    headers: getAuthHeaders(),
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Error al consultar tablero: ${response.status}`);
+  }
+
+  const data: Tablero = await response.json();
   return data;
 }
 
@@ -105,4 +121,19 @@ export async function quitarMiembro(tableroId: string, usuarioId: string) {
   if (response.status !== 204) {
     throw new Error(`Error al quitar participante: ${response.status}`);
   }
+}
+
+export async function getSelf(): Promise<TeamMember> {
+  const response = await fetch("/auth", {
+    method: "GET",
+    headers: getAuthHeaders(),
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Error obteniendo datos: ${response.status}`);
+  }
+
+  const data: TeamMember = await response.json();
+  return data;
 }

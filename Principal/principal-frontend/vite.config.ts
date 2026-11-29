@@ -35,6 +35,12 @@ export default defineConfig(({ mode }) => {
           ws: true,
           secure: false,
         },
+        '/ws': {
+          target: 'http://localhost:' + (env.PANEL_BACK_PORT || '8081'),
+          changeOrigin: true,
+          ws: true,
+          secure: false,
+        },
         '/auth': {
           target: 'http://localhost:' + (env.AUTH_BACK_PORT || "8090"),
           changeOrigin: true,

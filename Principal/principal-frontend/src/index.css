@@ -364,8 +364,8 @@
   gap: 8px;
   padding: 6px 14px 6px 8px;
   border-radius: 999px;
-  border: 1px solid var(--button-bg);
-  background: var(--bg-container);
+  border: 1px solid var(--note-pink);
+  background: var(--canvas);
   color: var(--text);
   font-size: 13px;
   font-weight: 500;
@@ -374,14 +374,17 @@
 }
 
 .team-filter__chip:hover {
-  border-color: var(--button-bg-hover);
-  background: var(--button-bg-hover);
+  border-color: var(--note-pink-deep);
+  background: var(--note-pink);
+  color: var(--surface);
+  transform: translateY(-2px);
+  transition: all 0.15s ease;
 }
 
 .team-filter__chip--active {
-  border-color: var(--button-bg);
-  background: var(--button-bg);
-  color: white;
+  cursor: default;
+  background: var(--note-pink-deep);
+  color: var(--surface);
 }
 
 .board__columns {
@@ -414,7 +417,7 @@
   flex-direction: column;
   gap: 16px;
   min-height: 120px;
-  max-height: 32rem;
+  max-height: 36.4rem;
   overflow-y: auto;
   padding: 12px;
   background: var(--lane-bg);

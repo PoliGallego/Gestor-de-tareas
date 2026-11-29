@@ -1,5 +1,4 @@
 import { useMemo, useState, useEffect } from "react";
-// 2. Importamos tu servicio y el tipo Task
 import { getPaneles, mapPanelToTask, updatePanel, type PanelDTO } from "../services/panelesService";
 import type { TaskStatus, Task, TeamMember } from "../types";
 import Column from "./Column";
@@ -8,13 +7,14 @@ import { usePageContext } from "../PageContext";
 import UpdateModal from "./UpdateModal";
 import DeleteModal from "./DeleteModal";
 import { Button, Modal } from "@gestor-tareas/react-components";
-import { eliminarTablero, getParticipantes, getTableros } from "../services/tablerosService";
+import { eliminarTablero, getParticipantes, getSelf, getTablero, getTableros } from "../services/tablerosService";
 import type { Participante, Tablero } from "../services/tablerosService";
 import BoardSelector from "./BoardSelector";
 import CreateBoardModal from "./CreateBoardModal";
 import ParticipantsModal from "./ParticipantsModal";
 import TeamFilter from "./TeamFilter";
 import { createClient } from "graphql-ws";
+import { over } from "stompjs";
 
 const columns: { status: TaskStatus; title: string; color: string }[] = [
   { status: "todo", title: "Por hacer", color: "#94a3b8" },
@@ -64,6 +64,7 @@ export default function KanbanBoard() {
   const [isBoardModalOpen, setIsBoardModalOpen] = useState(false);
   const [isDeleteBoardOpen, setIsDeleteBoardOpen] = useState(false);
   const [isParticipantsOpen, setIsParticipantsOpen] = useState(false);
+  const [isLoad, setIsLoad] = useState(false);
   const [participantes, setParticipantes] = useState<Participante[]>([]);
 
   // 3. Nuevos estados para manejar los datos del backend, la carga y los errores
@@ -73,6 +74,110 @@ export default function KanbanBoard() {
     () => new Map(participantes.map((participante) => [participante.email, toTeamMember(participante)])),
     [participantes]
   );
+
+  useEffect(() => {
+    if (!isLoad) return;
+
+    const self = async () => {
+      const data: TeamMember = await getSelf();
+      return data;
+    }
+
+    const client = over(
+      new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`)
+    );
+
+
+    client.connect({}, async () => {
+      const user = await self();
+      //para agregar o eliminar tableros a la lista en tiempo real
+      client.subscribe(`/topic/tableros/${user.email}`, async (message) => {
+        const evento = JSON.parse(message.body);
+        const miembro: Participante = evento.usuario;
+
+        if (miembro.email === user.email) {
+          switch (evento.type) {
+            case "MIEMBRO_AGREGADO":
+              const newTablero = await getTablero(evento.tableroId);
+
+              setTableros(currentTableros =>
+                currentTableros.some(tablero => tablero.id === newTablero.id)
+                  ? currentTableros
+                  : [...currentTableros, newTablero]
+              );
+              break;
+
+            case "MIEMBRO_ELIMINADO":
+            case "TABLERO_ELIMINADO":
+              setTableros(currentTableros => {
+                const newTableros = currentTableros.filter(
+                  tablero => tablero.id !== evento.tableroId
+                );
+
+                setTableroActual(currentTablero =>
+                  currentTablero?.id === evento.tableroId
+                    ? newTableros[0] ?? null
+                    : currentTablero
+                );
+
+                return newTableros;
+              });
+              break;
+
+            default:
+              break;
+          }
+        }
+      });
+    });
+
+    return () => {
+      if (client.connected) {
+        client.disconnect(() => { });
+      } else {
+        client.ws.close();
+      }
+    };
+  }, [isLoad]);
+
+  useEffect(() => {
+    if (!tableroActual || !tableroActual.id) return
+
+    const client = over(
+      new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`)
+    );
+
+    client.connect({}, () => {
+      //para modificar los participanes en tiempo real
+      client.subscribe(`/topic/tableros/${tableroActual.id}`, (message) => {
+        const evento = JSON.parse(message.body);
+        const miembro: Participante = evento.usuario;
+
+        switch (evento.type) {
+          case "MIEMBRO_AGREGADO":
+            setParticipantes(current => current.some(part => part.email === miembro.email) ?
+              current : [...current, miembro]);
+            break;
+
+          case "MIEMBRO_ELIMINADO":
+            setParticipantes(current => current.filter(part => part.email !== miembro.email));
+            break;
+
+          default:
+            break;
+        }
+      });
+
+    });
+
+    return () => {
+      if (client.connected) {
+        client.disconnect(() => { });
+      } else {
+        client.ws.close();
+      }
+    };
+  }, [tableroActual?.id]);
 
   useEffect(() => {
     if (!tableroActual) return;
@@ -108,7 +213,7 @@ export default function KanbanBoard() {
           return;
         }
         const event = data?.updatedPanels;
-        
+
         if (!event) return;
 
         const task = mapPanelToTask(event.panel);
@@ -125,7 +230,7 @@ export default function KanbanBoard() {
         });
       },
       error: (err) => setError(`Error en la suscripción: ${String(err)}`),
-      complete: () => {}
+      complete: () => { }
     });
 
     return () => {
@@ -150,13 +255,12 @@ export default function KanbanBoard() {
     };
 
     fetchTableros();
+    setIsLoad(true);
   }, []);
 
   // useEffect para llamar al backend cada vez que cambia el tablero seleccionado
   useEffect(() => {
-    if (!tableroActual) {
-      return;
-    }
+    if (!tableroActual) return;
 
     guardarTablero(tableroActual.id);
 

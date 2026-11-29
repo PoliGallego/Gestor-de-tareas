@@ -22,7 +22,7 @@ interface UpdateModalProps {
 }
 
 export default function UpdateModal({ participantes }: UpdateModalProps) {
-    const { focusTask, error, setError, setAllTasks, setIsUModalOpen,
+    const { focusTask, error, setError, setIsUModalOpen,
         setFocusTask, tableroActual } = usePageContext();
     const [isSaving, setIsSaving] = useState(false);
     const [taskForm, setTaskForm] = useState(focusTask ?? initialTaskForm);
