@@ -18,12 +18,12 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: {
         '/auth': {
-          target: 'http://gestortareas.dpdns.org',
+          target: 'http://localhost:' + (env.AUTH_BACK_PORT || "8090"),
           changeOrigin: true,
           secure: false,
         },
         '/logout': {
-          target: 'http://gestortareas.dpdns.org',
+          target: 'http://localhost:' + (env.AUTH_BACK_PORT || "8090"),
           changeOrigin: true,
           secure: false,
         },

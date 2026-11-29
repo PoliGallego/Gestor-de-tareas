@@ -66,6 +66,10 @@ services:
       - tasks-network
     env_file:
       - .env
+    deploy:
+      resources:
+        limits:
+          memory: 150M
 
   # Servicio secundario: Base de Datos PostgreSQL
   postgres_db:
