@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import home from "../assets/home.png";
 import logout from "../assets/logout.png";
+import icon from "../assets/icon.png";
 import { Button } from "./Button";
 import { ProfilePic } from "./ProfilePic";
 import { SideBar } from "./SideBar";
@@ -42,7 +43,7 @@ export function NavBar() {
 
     return (<header className="navBar">
         <div className="nav-brand">
-            <img className="nav-logo" src="/icon.png" alt="" draggable={false} />
+            <img className="nav-logo" src={icon} alt="" draggable={false} />
             <span>Gestor de tareas</span>
         </div>
         <Button variant="quiet" onClick={() => setPage("home")}>
