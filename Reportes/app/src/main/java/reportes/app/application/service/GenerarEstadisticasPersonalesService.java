@@ -55,7 +55,6 @@ public class GenerarEstadisticasPersonalesService implements GenerarEstadisticas
         }
         
         return EstadisticasPersonales.builder()
-                .propietarioId(propietarioId)
                 .tareasActivas(activas)
                 .tareasEnRiesgo(enRiesgo)
                 .porcentajePuntualidad(porcentajePuntualidad)

@@ -229,7 +229,7 @@ export async function deletePanel(panelId: String) {
 }
 
 async function fetchGraphQL(body: {}) {
-  const response = await fetch("http://localhost:8081/graphql", {
+  const response = await fetch("/graphql", {
     method: "POST",
     headers: getAuthHeaders(),
     credentials: "include",

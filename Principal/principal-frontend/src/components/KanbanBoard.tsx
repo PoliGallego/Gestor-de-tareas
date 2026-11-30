@@ -364,15 +364,15 @@ export default function KanbanBoard() {
         <BoardSelector tableros={tableros} tableroActual={tableroActual} onSelect={setTableroActual}
           onCreate={() => setIsBoardModalOpen(true)} onDelete={() => setIsDeleteBoardOpen(true)}
           onParticipants={() => setIsParticipantsOpen(true)} />
-        {participantes.length > 1 && <div className="board-actions">
+        <div className="board-actions">
           {tableroActual?.esPropietario && <Button text="Agregar tarea" onClick={() => { setError(null); setIsCModalOpen(true); }} />}
-          <TeamFilter
+          {participantes.length > 1 && <TeamFilter
             members={participantes.map((participante) => toTeamMember(participante))}
             selectedEmail={selectedMemberEmail}
             onSelect={(email) => {
               setSelectedMemberEmail(email);
-            }} />
-        </div>}
+            }} />}
+        </div>
         <p className="board__subtitle">
           {visibleTasks.length} tarea{visibleTasks.length !== 1 && "s"}
           {selectedMemberEmail ? ` asignadas a ${memberByEmail.get(selectedMemberEmail)?.name}` : " en total"}
