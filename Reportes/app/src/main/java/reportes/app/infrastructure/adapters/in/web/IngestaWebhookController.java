@@ -5,18 +5,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import lombok.RequiredArgsConstructor;
 import reportes.app.domain.port.in.IngestarRegistroPanelUseCase;
 import reportes.app.domain.port.in.IngestarRegistroPanelUseCase.Comando;
 
 @RestController
 @RequestMapping("/api/webhooks/paneles")
+@RequiredArgsConstructor
 public class IngestaWebhookController {
 
     private final IngestarRegistroPanelUseCase ingestarUseCase;
-
-    public IngestaWebhookController(IngestarRegistroPanelUseCase ingestarUseCase) {
-        this.ingestarUseCase = ingestarUseCase;
-    }
 
     @PostMapping("/evento")
     public ResponseEntity<Void> recibirEventoPanel(@RequestBody Comando comando) {

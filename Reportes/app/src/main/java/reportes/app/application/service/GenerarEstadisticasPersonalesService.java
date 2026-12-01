@@ -7,13 +7,12 @@ import reportes.app.domain.port.out.RegistroPanelRepositoryPort;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public class GenerarEstadisticasPersonalesService implements GenerarEstadisticasPersonalesUseCase {
 
     private final RegistroPanelRepositoryPort repositorio;
-
-    public GenerarEstadisticasPersonalesService(RegistroPanelRepositoryPort repositorio) {
-        this.repositorio = repositorio;
-    }
 
     @Override
     public EstadisticasPersonales ejecutar(String propietarioId) {

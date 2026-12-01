@@ -1,16 +1,14 @@
 package reportes.app.application.service;
 
+import lombok.RequiredArgsConstructor;
 import reportes.app.domain.model.RegistroPanel;
 import reportes.app.domain.port.in.IngestarRegistroPanelUseCase;
 import reportes.app.domain.port.out.RegistroPanelRepositoryPort;
 
+@RequiredArgsConstructor
 public class IngestarRegistroPanelService implements IngestarRegistroPanelUseCase {
 
     private final RegistroPanelRepositoryPort repositorio;
-
-    public IngestarRegistroPanelService(RegistroPanelRepositoryPort repositorio) {
-        this.repositorio = repositorio;
-    }
 
     @Override
     public void ejecutar(Comando comando) {
