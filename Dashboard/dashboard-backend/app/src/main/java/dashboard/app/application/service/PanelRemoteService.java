@@ -14,14 +14,12 @@ import org.springframework.web.client.RestTemplate;
 
 import dashboard.app.application.ports.input.PanelRemoteServicePort;
 import dashboard.app.infrastructure.config.RestTemplateConfig;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 public class PanelRemoteService implements PanelRemoteServicePort {
 
     private final String url;
-
-    public PanelRemoteService(String url) {
-        this.url = url;
-    }
 
     @Override
     public List<Map<String, String>> listPanels(String token) {

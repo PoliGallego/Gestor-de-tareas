@@ -3,17 +3,16 @@ package dashboard.app.application.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import dashboard.app.application.ports.input.DashboardServicePort;
 import dashboard.app.application.ports.input.PanelRemoteServicePort;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 public class DashboardService implements DashboardServicePort {
 
     private final PanelRemoteServicePort panelService;
-
-    public DashboardService(PanelRemoteServicePort panelService) {
-        this.panelService = panelService;
-    }
 
     @Override
     public Map<String, Integer> getTasksInfo(String token) {
@@ -42,14 +41,9 @@ public class DashboardService implements DashboardServicePort {
     @Override
     public List<Map<String, String>> getInProgressTasks(String token) {
         try {
-            List<Map<String, String>> panels = panelService.listPanels(token);
-            List<Map<String, String>> inProgress = new ArrayList<>();
-            for (Map<String, String> panel : panels) {
-                if (panel.get("estado").equals("EN_PROGRESO")) {
-                    inProgress.add(panel);
-                }
-            }
-            return inProgress;
+
+            return consultarTareasEstado(token, "EN_PROGRESO");
+            
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -59,18 +53,21 @@ public class DashboardService implements DashboardServicePort {
     @Override
     public List<Map<String, String>> getPendingTasks(String token) {
         try {
-            List<Map<String, String>> panels = panelService.listPanels(token);
-            List<Map<String, String>> pending = new ArrayList<>();
-            for (Map<String, String> panel : panels) {
-                if (panel.get("estado").equals("PENDIENTE")) {
-                    pending.add(panel);
-                }
-            }
-            return pending;
+        	return consultarTareasEstado(token, "PENDIENTE");
         } catch (Exception e) {
             e.printStackTrace();
         }
         return null;
+    }
+    
+    private List<Map<String, String>> consultarTareasEstado(String token, String estado){
+    	
+    	List<Map<String, String>> panels = panelService.listPanels(token);
+        
+        return  panels.stream()
+        .filter(panel -> estado.equals(panel.get("estado")))
+        .collect(Collectors.toCollection(ArrayList::new));
+        
     }
 
 }

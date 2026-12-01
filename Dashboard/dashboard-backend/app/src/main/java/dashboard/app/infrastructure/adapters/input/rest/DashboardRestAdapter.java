@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import dashboard.app.application.ports.input.DashboardServicePort;
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.Map;
@@ -15,12 +16,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 @RequestMapping("/api/dash")
+@RequiredArgsConstructor
 public class DashboardRestAdapter {
+	
     private final DashboardServicePort dashboardService;
-
-    public DashboardRestAdapter(DashboardServicePort dashboardService) {
-        this.dashboardService = dashboardService;
-    }
 
     @GetMapping("/tasks")
     public ResponseEntity<Map<String, Integer>> getTasksInfo(
