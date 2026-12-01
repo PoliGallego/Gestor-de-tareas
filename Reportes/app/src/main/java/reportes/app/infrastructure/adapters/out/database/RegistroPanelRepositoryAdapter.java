@@ -1,6 +1,8 @@
 package reportes.app.infrastructure.adapters.out.database;
 
 import org.springframework.stereotype.Component;
+
+import lombok.RequiredArgsConstructor;
 import reportes.app.domain.model.RegistroPanel;
 import reportes.app.domain.port.out.RegistroPanelRepositoryPort;
 
@@ -8,13 +10,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
+@RequiredArgsConstructor
 public class RegistroPanelRepositoryAdapter implements RegistroPanelRepositoryPort {
 
     private final RegistroPanelJpaRepository jpaRepository;
-
-    public RegistroPanelRepositoryAdapter(RegistroPanelJpaRepository jpaRepository) {
-        this.jpaRepository = jpaRepository;
-    }
 
     @Override
     public void guardar(RegistroPanel registroPanel) {

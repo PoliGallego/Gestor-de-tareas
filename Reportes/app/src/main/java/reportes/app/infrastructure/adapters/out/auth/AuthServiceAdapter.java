@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+import lombok.RequiredArgsConstructor;
 import reportes.app.domain.port.out.AuthServicePort;
 
 import java.util.HashMap;
@@ -15,6 +16,7 @@ import java.util.Map;
 //import java.util.logging.Logger;
 
 @Component
+@RequiredArgsConstructor
 public class AuthServiceAdapter implements AuthServicePort {
 
     @Value("${auth.host}")
@@ -23,13 +25,7 @@ public class AuthServiceAdapter implements AuthServicePort {
     @Value("${auth.port}")
     private String authPort;
 
-    //private static final Logger logger = Logger.getLogger(AuthRmiClientAdapter.class.getName());
-
     private final RestTemplate restTemplate;
-
-    public AuthServiceAdapter(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
-    }
 
     @Override
     public String validarUsuario(String token) {
